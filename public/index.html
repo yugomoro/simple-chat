@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Chat</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #ece5dd;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      list-style: none;
+      margin: 0;
+    }
+
+    #messages li {
+      max-width: 60%;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 10px;
+      word-wrap: break-word;
+    }
+
+    .my-message {
+      background-color: #dcf8c6;
+      margin-left: auto;
+    }
+
+    .other-message {
+      background-color: #fff;
+      margin-right: auto;
+    }
+
+    form {
+      display: flex;
+      background: #fff;
+      padding: 10px;
+      position: sticky;
+      bottom: 0;
+    }
+
+    #input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 20px;
+      margin-right: 10px;
+      outline: none;
+    }
+
+    button {
+      background: #128c7e;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+
+    #usernameInput {
+      padding: 4px;
+      margin: 10px;
+      width: 200px;
+      height: 18px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+  </style>
+</head>
+<body>
+  <input type="text" id="usernameInput" placeholder="ユーザー名を入力" />
+  <ul id="messages"></ul>
+  <form id="form">
+    <input id="input" autocomplete="off" /><button>Send</button>
+  </form>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const messages = document.getElementById("messages");
+    const usernameInput = document.getElementById("usernameInput");
+
+    let myName = "";
+
+    // ユーザー名を設定
+    usernameInput.addEventListener("change", () => {
+      if (usernameInput.value.trim() !== "") {
+        myName = usernameInput.value.trim();
+        usernameInput.disabled = true; // 変更不可に
+      }
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!myName) {
+        alert("まずユーザー名を入力してください");
+        return;
+      }
+      if (input.value) {
+        socket.emit("chat message", { user: myName, text: input.value });
+        input.value = "";
+      }
+    });
+
+    socket.on("chat message", (msg) => {
+      const item = document.createElement("li");
+      item.textContent = msg.user + ": " + msg.text;
+
+      if (msg.user === myName) {
+        item.classList.add("my-message");
+      } else {
+        item.classList.add("other-message");
+      }
+
+      messages.appendChild(item);
+      messages.scrollTop = messages.scrollHeight;
+    });
+  </script>
+</body>
+</html>
